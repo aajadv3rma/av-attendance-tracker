@@ -37,7 +37,7 @@ function breakDuration(entries: BreakEntry[], start?: Date | null, end?: Date | 
     return clippedEnd > clippedStart ? [[clippedStart, clippedEnd] as const] : [];
   }).sort((a, b) => a[0] - b[0]);
 
-  let total = 0;
+  let totalMilliseconds = 0;
   let rangeStart: number | null = null;
   let rangeEnd = 0;
 
@@ -48,16 +48,16 @@ function breakDuration(entries: BreakEntry[], start?: Date | null, end?: Date | 
     } else if (currentStart <= rangeEnd) {
       rangeEnd = Math.max(rangeEnd, currentEnd);
     } else {
-      total += Math.floor((rangeEnd - rangeStart) / 60_000);
+      totalMilliseconds += rangeEnd - rangeStart;
       rangeStart = currentStart;
       rangeEnd = currentEnd;
     }
   }
 
   if (rangeStart !== null) {
-    total += Math.floor((rangeEnd - rangeStart) / 60_000);
+    totalMilliseconds += rangeEnd - rangeStart;
   }
-  return total;
+  return Math.floor(totalMilliseconds / 60_000);
 }
 
 export function calculateRecord(input: {
